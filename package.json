@@ -6,8 +6,9 @@
   "description": "TaskFlow — канбан-трекер задач на Vue 3",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "vue-tsc --build && vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --build"
   },
   "dependencies": {
     "pinia": "^4.1.0",
@@ -15,7 +16,13 @@
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitejs/devtools": "^0.8.3",
+    "@vitejs/devtools-vite": "^0.8.3",
     "@vitejs/plugin-vue": "^6.1.1",
-    "vite": "^8.4.1"
+    "@vue/tsconfig": "^0.9.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
+    "vue-tsc": "^3.4.1"
   }
 }
