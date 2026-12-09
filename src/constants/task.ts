@@ -1,4 +1,4 @@
-export const TASK_STATUSES = ['todo', 'in_progress', 'done']
+export const TASK_STATUSES = ['todo', 'in_progress', 'done'] as const
 
 export const STATUS_LABELS = {
   todo: 'К выполнению',
@@ -6,7 +6,7 @@ export const STATUS_LABELS = {
   done: 'Готово',
 }
 
-export const TASK_PRIORITIES = ['low', 'medium', 'high']
+export const TASK_PRIORITIES = ['low', 'medium', 'high'] as const
 
 export const PRIORITY_LABELS = {
   low: 'Низкий',
@@ -28,7 +28,7 @@ export const SORT_OPTIONS = [
 ]
 
 // Поля, изменение которых попадает в историю как событие "edited"
-export const EDITABLE_FIELDS = ['title', 'description', 'tags', 'dueDate']
+export const EDITABLE_FIELDS = ['title', 'description', 'tags', 'dueDate'] as const
 
 export const FIELD_LABELS = {
   title: 'название',
