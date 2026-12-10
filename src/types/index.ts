@@ -1,10 +1,11 @@
-import { type SORT_OPTIONS, type EDITABLE_FIELDS, type TASK_PRIORITIES, type TASK_STATUSES } from "@/constants/task"
+import type { SORT_OPTIONS, EDITABLE_FIELDS, TASK_PRIORITIES, TASK_STATUSES } from "@/constants/task"
 
 export type TaskStatus = (typeof TASK_STATUSES)[number]
 export type TaskPriority = (typeof TASK_PRIORITIES)[number]
 export type EditableField = (typeof EDITABLE_FIELDS)[number]
 
 export type ISODate = string & { readonly __brand: "ISODate" }
+export type ISODateTime = string & { readonly __brand: "ISODateTime" }
 
 export interface User {
   id: number
@@ -17,16 +18,16 @@ export interface User {
 export interface TaskComment {
   id: string
   text: string
-  createdAt: string
+  createdAt: ISODateTime
 }
 
 export type HistoryEntry =
-  | { type: "created", at: string }
-  | { type: "status_changed", at: string, from: TaskStatus, to: TaskStatus }
-  | { type: "priority_changed", at: string, from: TaskPriority, to: TaskPriority }
-  | { type: "assignee_changed", at: string, from: Task["assigneeId"], to: Task["assigneeId"] }
-  | { type: "edited", at: string, fields: EditableField[] }
-  | { type: "commented", at: string, commentId: TaskComment["id"] }
+  | { type: "created", at: ISODateTime }
+  | { type: "status_changed", at: ISODateTime, from: TaskStatus, to: TaskStatus }
+  | { type: "priority_changed", at: ISODateTime, from: TaskPriority, to: TaskPriority }
+  | { type: "assignee_changed", at: ISODateTime, from: Task["assigneeId"], to: Task["assigneeId"] }
+  | { type: "edited", at: ISODateTime, fields: EditableField[] }
+  | { type: "commented", at: ISODateTime, commentId: TaskComment["id"] }
 
 export interface Task {
   id: string
@@ -36,8 +37,8 @@ export interface Task {
   priority: TaskPriority
   assigneeId: User["id"] | null
   dueDate: ISODate | null
-  createdAt: string
-  updatedAt: string
+  createdAt: ISODateTime
+  updatedAt: ISODateTime
   tags: string[]
   comments: TaskComment[]
   history: HistoryEntry[]
