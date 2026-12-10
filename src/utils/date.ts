@@ -52,6 +52,6 @@ export function formatDateTime(value: ISODateTime): string {
   })
 }
 
-export function isOverdue(task: Task): boolean {
+export function isOverdue(task: Pick<Task, "status" | "dueDate">): boolean {
   return task.status !== 'done' && task.dueDate !== null && task.dueDate < todayISO()
 }
