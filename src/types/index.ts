@@ -1,4 +1,4 @@
-import type { EDITABLE_FIELDS, TASK_PRIORITIES, TASK_STATUSES } from "@/constants/task"
+import { type SORT_OPTIONS, type EDITABLE_FIELDS, type TASK_PRIORITIES, type TASK_STATUSES } from "@/constants/task"
 
 export type TaskStatus = (typeof TASK_STATUSES)[number]
 export type TaskPriority = (typeof TASK_PRIORITIES)[number]
@@ -45,3 +45,5 @@ export interface Task {
 
 export type TaskDraft = Pick<Task, "title" | "description" | "status" | "priority" | "tags" | "assigneeId" | "dueDate">
 export type TaskPatch = Partial<TaskDraft>
+
+export type SortKey = (typeof SORT_OPTIONS)[number]['value']
