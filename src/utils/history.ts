@@ -1,6 +1,7 @@
 import { FIELD_LABELS, PRIORITY_LABELS, STATUS_LABELS } from '@/constants/task'
+import type { HistoryEntry, Task } from '@/types'
 
-export function describeHistoryEntry(entry, getUserName) {
+export function describeHistoryEntry(entry: HistoryEntry, getUserName: (id: Task["assigneeId"]) => string): string {
   switch (entry.type) {
     case 'created':
       return 'Задача создана'
@@ -15,6 +16,7 @@ export function describeHistoryEntry(entry, getUserName) {
     case 'commented':
       return 'Добавлен комментарий'
     default:
+      entry satisfies never
       return 'Неизвестное событие'
   }
 }

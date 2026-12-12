@@ -1,9 +1,17 @@
 import { MAX_TAGS, MAX_TITLE_LENGTH } from '@/constants/task'
 import { todayISO } from './date'
+import type { TaskDraft } from '@/types'
 
-export function validateTask(draft, options = {}) {
+export type ValidationErrors = Partial<Record<keyof TaskDraft, string>>
+
+export type ValidationResult = {
+  valid: boolean
+  errors: ValidationErrors
+}
+
+export function validateTask(draft: TaskDraft, options: { allowPastDueDate?: boolean } = {}): ValidationResult {
   const { allowPastDueDate = false } = options
-  const errors = {}
+  const errors: ValidationErrors = {}
 
   const title = draft.title.trim()
   if (!title) {
