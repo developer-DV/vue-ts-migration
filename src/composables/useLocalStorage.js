@@ -5,6 +5,7 @@ export function useLocalStorage(key, defaultValue, validate) {
     try {
       const raw = localStorage.getItem(key)
       if (raw === null) return defaultValue
+      // TODO(ts): JSON.parse возвращает any — присвоить результат переменной типа unknown
       const parsed = JSON.parse(raw)
       if (validate && !validate(parsed)) {
         console.warn(`[useLocalStorage] Некорректные данные по ключу "${key}", используется значение по умолчанию`)

@@ -11,7 +11,7 @@ export function uniqueSorted<T extends string>(items: T[]): T[] {
   return [...new Set(items)].sort((a, b) => String(a).localeCompare(String(b), 'ru'))
 }
 
-function isUnknownArray(value: unknown): value is unknown[] {
+export function isUnknownArray(value: unknown): value is unknown[] {
   return Array.isArray(value)
 }
 
