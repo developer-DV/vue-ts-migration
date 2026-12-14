@@ -1,4 +1,4 @@
-import type { EditableField, TaskPriority, TaskStatus, TaskDraft } from "@/types"
+import type { EditableField, TaskPriority, TaskStatus } from "@/types"
 
 export const TASK_STATUSES = ['todo', 'in_progress', 'done'] as const
 
@@ -30,7 +30,7 @@ export const SORT_OPTIONS = [
 ] as const
 
 // Поля, изменение которых попадает в историю как событие "edited"
-export const EDITABLE_FIELDS = ['title', 'description', 'tags', 'dueDate'] as const satisfies (keyof TaskDraft)[]
+export const EDITABLE_FIELDS = ['title', 'description', 'tags', 'dueDate'] as const
 
 export const FIELD_LABELS = {
   title: 'название',
