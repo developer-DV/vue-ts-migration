@@ -1,4 +1,4 @@
-export function createId() {
+export function createId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID()
   }

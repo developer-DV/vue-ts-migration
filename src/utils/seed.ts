@@ -1,9 +1,17 @@
-import { shiftDays, toISODate } from './date'
+import type { Task } from '@/types'
+import { shiftDays, toISODate, toISODateTime } from './date'
 import { createId } from './id'
 
-function makeTask({ daysAgo, dueInDays = null, ...fields }) {
-  const createdAt = shiftDays(-daysAgo).toISOString()
-  const task = {
+// Поля задачи, которые задаются в демо-данных. Остальные заполняются в makeTask.
+type SeedTaskInput = Pick<Task, 'title' | 'status' | 'priority'> &
+  Partial<Pick<Task, 'description' | 'tags' | 'assigneeId'>> & {
+    daysAgo: number
+    dueInDays?: number | null
+  }
+
+function makeTask({ daysAgo, dueInDays = null, ...fields }: SeedTaskInput): Task {
+  const createdAt = toISODateTime(shiftDays(-daysAgo))
+  const task: Task = {
     id: createId(),
     description: '',
     tags: [],
@@ -18,7 +26,7 @@ function makeTask({ daysAgo, dueInDays = null, ...fields }) {
   return task
 }
 
-export function createSeedTasks() {
+export function createSeedTasks(): Task[] {
   return [
     makeTask({
       title: 'Настроить CI для проекта',
