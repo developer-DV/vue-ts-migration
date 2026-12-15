@@ -1,20 +1,24 @@
 const BASE_URL = 'https://jsonplaceholder.typicode.com'
 
 export class HttpError extends Error {
-  constructor(status, message) {
+  readonly status: number
+
+  constructor(status: number, message: string) {
     super(message)
     this.name = 'HttpError'
     this.status = status
   }
 }
 
-export async function request(path, options = {}) {
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers)
+  if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
+    headers
   })
 
   if (!response.ok) {

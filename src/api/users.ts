@@ -1,8 +1,19 @@
+import type { User } from '@/types'
 import { request } from './http'
+
+interface ApiUser {
+  id: number
+  name: string
+  username: string
+  email: string
+  company: {
+    name: string
+  }
+}
 
 // Ответ API содержит много лишнего (address, geo, phone...).
 // В приложении используем только нужные поля.
-function mapUser(apiUser) {
+function mapUser(apiUser: ApiUser): User {
   return {
     id: apiUser.id,
     name: apiUser.name,
@@ -12,7 +23,7 @@ function mapUser(apiUser) {
   }
 }
 
-export async function fetchUsers() {
-  const data = await request('/users')
+export async function fetchUsers(): Promise<User[]> {
+  const data = await request<ApiUser[]>('/users')
   return data.map(mapUser)
 }
