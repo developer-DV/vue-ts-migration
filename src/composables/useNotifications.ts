@@ -1,17 +1,26 @@
-import { inject, reactive } from 'vue'
+import { inject, reactive, type InjectionKey } from 'vue'
 import { createId } from '@/utils/id'
 
-export const NOTIFIER_KEY = Symbol('notifier')
+type Notifier = ReturnType<typeof createNotifier>
+type NotificationType = 'info' | 'success' | 'error'
+
+interface Notification {
+  id: string
+  message: string
+  type: NotificationType
+}
+
+export const NOTIFIER_KEY: InjectionKey<Notifier> = Symbol('notifier')
 
 export function createNotifier() {
-  const items = reactive([])
+  const items = reactive<Notification[]>([])
 
-  function dismiss(id) {
+  function dismiss(id: string): void {
     const index = items.findIndex((item) => item.id === id)
     if (index !== -1) items.splice(index, 1)
   }
 
-  function notify(message, type = 'info', timeout = 3000) {
+  function notify(message: string, type: NotificationType = 'info', timeout = 3000): string {
     const id = createId()
     items.push({ id, message, type })
     if (timeout > 0) {
@@ -23,7 +32,7 @@ export function createNotifier() {
   return { items, notify, dismiss }
 }
 
-export function useNotifier() {
+export function useNotifier(): Notifier {
   const notifier = inject(NOTIFIER_KEY)
   if (!notifier) {
     throw new Error('useNotifier() вызван вне компонента, которому предоставлен notifier')
