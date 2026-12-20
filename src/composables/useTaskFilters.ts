@@ -1,26 +1,28 @@
-import { computed, ref } from 'vue'
+import { computed, ref, toValue, type MaybeRefOrGetter } from 'vue'
 import { PRIORITY_WEIGHT } from '@/constants/task'
 import { isOverdue } from '@/utils/date'
+import type { SortKey, Task, TaskPriority } from '@/types'
+
+type AssigneeFilter = 'all' | 'unassigned' | number
 
 const FAR_FUTURE = '9999-12-31'
 
-const comparators = {
+const comparators: Record<SortKey, (a: Task, b: Task) => number> = {
   createdAt: (a, b) => b.createdAt.localeCompare(a.createdAt),
   dueDate: (a, b) => (a.dueDate ?? FAR_FUTURE).localeCompare(b.dueDate ?? FAR_FUTURE),
   priority: (a, b) => PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority],
   title: (a, b) => a.title.localeCompare(b.title, 'ru'),
 }
 
-export function useTaskFilters(tasks) {
+export function useTaskFilters(tasks: MaybeRefOrGetter<Task[]>) {
   const search = ref('')
-  const priority = ref('all')
+  const priority = ref<TaskPriority | 'all'>('all')
   const tag = ref('all')
-  // 'all' | 'unassigned' | id пользователя
-  const assignee = ref('all')
+  const assignee = ref<AssigneeFilter>('all')
   const onlyOverdue = ref(false)
-  const sortBy = ref('createdAt')
+  const sortBy = ref<SortKey>('createdAt')
 
-  function matches(task) {
+  function matches(task: Task): boolean {
     const query = search.value.trim().toLowerCase()
     if (
       query &&
@@ -37,7 +39,7 @@ export function useTaskFilters(tasks) {
     return true
   }
 
-  const filteredTasks = computed(() => tasks.value.filter(matches).sort(comparators[sortBy.value]))
+  const filteredTasks = computed(() => toValue(tasks).filter(matches).sort(comparators[sortBy.value]))
 
   const hasActiveFilters = computed(
     () =>
@@ -48,7 +50,7 @@ export function useTaskFilters(tasks) {
       onlyOverdue.value,
   )
 
-  function resetFilters() {
+  function resetFilters(): void {
     search.value = ''
     priority.value = 'all'
     tag.value = 'all'
