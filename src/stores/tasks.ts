@@ -3,11 +3,12 @@ import { computed } from 'vue'
 import { EDITABLE_FIELDS } from '@/constants/task'
 import { useLocalStorage } from '@/composables/useLocalStorage'
 import { countBy, isShallowEqual, uniqueSorted } from '@/utils/array'
-import { isOverdue } from '@/utils/date'
+import { isOverdue, toISODateTime } from '@/utils/date'
 import { isTaskList } from '@/utils/guards'
 import { createId } from '@/utils/id'
 import { createSeedTasks } from '@/utils/seed'
 import { groupByStatus } from '@/utils/task'
+import type { HistoryEntry, ISODateTime, Task, TaskComment, TaskDraft, TaskPatch, TaskStatus } from '@/types'
 
 const STORAGE_KEY = 'taskflow:tasks'
 
@@ -33,13 +34,13 @@ export const useTasksStore = defineStore('tasks', () => {
     return { total, byStatus, byPriority, byTag, overdue, completionRate }
   })
 
-  function getTaskById(id) {
+  function getTaskById(id: string): Task | undefined {
     return tasks.value.find((task) => task.id === id)
   }
 
-  function addTask(draft) {
-    const now = new Date().toISOString()
-    const task = {
+  function addTask(draft: TaskDraft): Task {
+    const now = toISODateTime(new Date())
+    const task: Task = {
       ...draft,
       id: createId(),
       createdAt: now,
@@ -51,8 +52,8 @@ export const useTasksStore = defineStore('tasks', () => {
     return task
   }
 
-  function collectHistory(task, patch, at) {
-    const entries = []
+  function collectHistory(task: Task, patch: TaskPatch, at: ISODateTime): HistoryEntry[] {
+    const entries: HistoryEntry[] = []
 
     if (patch.status !== undefined && patch.status !== task.status) {
       entries.push({ type: 'status_changed', at, from: task.status, to: patch.status })
@@ -74,11 +75,11 @@ export const useTasksStore = defineStore('tasks', () => {
     return entries
   }
 
-  function updateTask(id, patch) {
+  function updateTask(id: string, patch: TaskPatch): Task | null {
     const task = getTaskById(id)
     if (!task) return null
 
-    const now = new Date().toISOString()
+    const now = toISODateTime(new Date())
     const entries = collectHistory(task, patch, now)
     if (entries.length === 0) return task
 
@@ -87,30 +88,30 @@ export const useTasksStore = defineStore('tasks', () => {
     return task
   }
 
-  function moveTask(id, status) {
+  function moveTask(id: string, status: TaskStatus): Task | null {
     return updateTask(id, { status })
   }
 
-  function removeTask(id) {
+  function removeTask(id: string): boolean {
     const index = tasks.value.findIndex((task) => task.id === id)
     if (index === -1) return false
     tasks.value.splice(index, 1)
     return true
   }
 
-  function addComment(taskId, text) {
+  function addComment(taskId: string, text: string): TaskComment | null {
     const task = getTaskById(taskId)
     if (!task) return null
 
-    const now = new Date().toISOString()
-    const comment = { id: createId(), text, createdAt: now }
+    const now = toISODateTime(new Date())
+    const comment: TaskComment = { id: createId(), text, createdAt: now }
     task.comments.push(comment)
     task.history.push({ type: 'commented', at: now, commentId: comment.id })
     task.updatedAt = now
     return comment
   }
 
-  function resetToDemo() {
+  function resetToDemo(): void {
     tasks.value = createSeedTasks()
   }
 
