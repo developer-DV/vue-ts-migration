@@ -1,30 +1,31 @@
-<script setup>
+<script setup lang="ts" generic="TValue">
 import { computed } from 'vue'
+
+type SelectOption<T> = {
+  value: T
+  label: string
+}
+
+const props = withDefaults(defineProps<{
+  modelValue: TValue
+  options: SelectOption<TValue>[]
+  label?: string
+}>(), {
+  label: "",
+})
+
+const emit = defineEmits<{
+  "update:modelValue": [value: TValue]
+}>()
 
 // Значения опций могут быть любого типа (строка, число, null),
 // поэтому в <select> храним индекс опции, а наружу отдаём её value.
-const props = defineProps({
-  modelValue: {
-    required: true,
-  },
-  options: {
-    type: Array,
-    required: true,
-  },
-  label: {
-    type: String,
-    default: '',
-  },
-})
-
-const emit = defineEmits(['update:modelValue'])
-
 const selectedIndex = computed(() =>
   props.options.findIndex((option) => option.value === props.modelValue),
 )
 
-function onChange(event) {
-  const option = props.options[Number(event.target.value)]
+function onChange(event: Event) {
+  const option = props.options[Number((event.target as HTMLSelectElement).value)]
   if (option) emit('update:modelValue', option.value)
 }
 </script>

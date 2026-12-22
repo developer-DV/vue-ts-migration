@@ -4,6 +4,8 @@ import BaseButton from './BaseButton.vue'
 import BaseSelect from './BaseSelect.vue'
 import { PRIORITY_LABELS, SORT_OPTIONS, TASK_PRIORITIES } from '@/constants/task'
 
+// Помни, что проверку v-model и readonly для SORT_OPTIONS ты сделаешь при миграции TaskFilters. Дальше по плану BaseModal.
+
 const search = defineModel('search', { type: String, required: true })
 const priority = defineModel('priority', { required: true })
 const tag = defineModel('tag', { required: true })
