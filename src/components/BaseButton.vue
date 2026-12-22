@@ -1,20 +1,12 @@
-<script setup>
-defineProps({
-  variant: {
-    type: String,
-    default: 'primary',
-    validator: (value) => ['primary', 'secondary', 'danger', 'ghost'].includes(value),
-  },
-  size: {
-    type: String,
-    default: 'md',
-    validator: (value) => ['sm', 'md'].includes(value),
-  },
-  type: {
-    type: String,
-    default: 'button',
-  },
-})
+<script setup lang="ts">
+type Variant = "primary" | "secondary" | "danger" | "ghost"
+type Size = "sm" | "md"
+
+const { variant = "primary", size = "md", type = "button" } = defineProps<{
+  variant?: Variant
+  size?: Size
+  type?: "button" | "submit" | "reset"
+}>()
 </script>
 
 <template>
