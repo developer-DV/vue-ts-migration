@@ -1,12 +1,10 @@
-<script setup>
+<script setup lang="ts">
 import { PRIORITY_LABELS } from '@/constants/task'
+import type { TaskPriority } from '@/types'
 
-defineProps({
-  priority: {
-    type: String,
-    required: true,
-  },
-})
+defineProps<{
+  priority: TaskPriority
+}>()
 </script>
 
 <template>

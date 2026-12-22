@@ -4,7 +4,7 @@ import { createId } from '@/utils/id'
 type Notifier = ReturnType<typeof createNotifier>
 type NotificationType = 'info' | 'success' | 'error'
 
-interface Notification {
+export interface Notification {
   id: string
   message: string
   type: NotificationType

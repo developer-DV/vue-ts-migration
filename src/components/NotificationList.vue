@@ -1,12 +1,13 @@
-<script setup>
-defineProps({
-  items: {
-    type: Array,
-    required: true,
-  },
-})
+<script setup lang="ts">
+import type { Notification } from '@/composables/useNotifications'
 
-const emit = defineEmits(['dismiss'])
+defineProps<{
+  items: Notification[]
+}>()
+
+const emit = defineEmits<{
+  dismiss: [id: string]
+}>()
 </script>
 
 <template>

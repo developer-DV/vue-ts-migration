@@ -1,22 +1,12 @@
-<script setup>
-defineProps({
-  label: {
-    type: String,
-    required: true,
-  },
-  value: {
-    type: [String, Number],
-    required: true,
-  },
-  hint: {
-    type: String,
-    default: '',
-  },
-  tone: {
-    type: String,
-    default: 'neutral',
-  },
-})
+<script setup lang="ts">
+type Tone = "success" | "info" | "danger" | "neutral"
+
+const { hint = "", tone = "neutral" } = defineProps<{
+  label: string
+  value: string | number
+  hint?: string
+  tone?: Tone
+}>()
 </script>
 
 <template>
