@@ -24,3 +24,8 @@ export type TaskDraft = Pick<Task, "title" | "description" | "status" | "priorit
 export type TaskPatch = Partial<TaskDraft>
 
 export type SortKey = (typeof SORT_OPTIONS)[number]['value']
+
+export type SelectOption<T> = {
+  value: T
+  label: string
+}

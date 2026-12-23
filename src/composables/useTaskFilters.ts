@@ -3,7 +3,8 @@ import { PRIORITY_WEIGHT } from '@/constants/task'
 import { isOverdue } from '@/utils/date'
 import type { SortKey, Task, TaskPriority } from '@/types'
 
-type AssigneeFilter = 'all' | 'unassigned' | number
+export type AssigneeFilter = 'all' | 'unassigned' | number
+export type PriorityFilter = TaskPriority | 'all'
 
 const FAR_FUTURE = '9999-12-31'
 
@@ -16,7 +17,7 @@ const comparators: Record<SortKey, (a: Task, b: Task) => number> = {
 
 export function useTaskFilters(tasks: MaybeRefOrGetter<Task[]>) {
   const search = ref('')
-  const priority = ref<TaskPriority | 'all'>('all')
+  const priority = ref<PriorityFilter>('all')
   const tag = ref('all')
   const assignee = ref<AssigneeFilter>('all')
   const onlyOverdue = ref(false)

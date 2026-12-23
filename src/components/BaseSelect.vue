@@ -1,14 +1,10 @@
 <script setup lang="ts" generic="TValue">
 import { computed } from 'vue'
-
-type SelectOption<T> = {
-  value: T
-  label: string
-}
+import type { SelectOption } from '@/types'
 
 const props = withDefaults(defineProps<{
   modelValue: TValue
-  options: SelectOption<TValue>[]
+  options: readonly SelectOption<TValue>[]
   label?: string
 }>(), {
   label: "",

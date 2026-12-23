@@ -1,49 +1,42 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import BaseButton from './BaseButton.vue'
 import BaseSelect from './BaseSelect.vue'
 import { PRIORITY_LABELS, SORT_OPTIONS, TASK_PRIORITIES } from '@/constants/task'
+import type { SelectOption, SortKey, User } from '@/types'
+import type { AssigneeFilter, PriorityFilter } from '@/composables/useTaskFilters'
 
-// Помни, что проверку v-model и readonly для SORT_OPTIONS ты сделаешь при миграции TaskFilters. Дальше по плану BaseModal.
+const search = defineModel<string>('search', { required: true })
+const priority = defineModel<PriorityFilter>('priority', { required: true })
+const tag = defineModel<string>('tag', { required: true })
+const assignee = defineModel<AssigneeFilter>('assignee', { required: true })
+const onlyOverdue = defineModel<boolean>('onlyOverdue', { required: true })
+const sortBy = defineModel<SortKey>('sortBy', { required: true })
 
-const search = defineModel('search', { type: String, required: true })
-const priority = defineModel('priority', { required: true })
-const tag = defineModel('tag', { required: true })
-const assignee = defineModel('assignee', { required: true })
-const onlyOverdue = defineModel('onlyOverdue', { type: Boolean, required: true })
-const sortBy = defineModel('sortBy', { type: String, required: true })
+const { tags = [], users = [], canReset = false } = defineProps<{
+  users?: User[]
+  tags?: string[]
+  canReset?: boolean
+}>()
 
-const props = defineProps({
-  tags: {
-    type: Array,
-    default: () => [],
-  },
-  users: {
-    type: Array,
-    default: () => [],
-  },
-  canReset: {
-    type: Boolean,
-    default: false,
-  },
-})
+const emit = defineEmits<{
+  reset: []
+}>()
 
-const emit = defineEmits(['reset'])
-
-const priorityOptions = [
+const priorityOptions: SelectOption<PriorityFilter>[] = [
   { value: 'all', label: 'Любой' },
   ...TASK_PRIORITIES.map((value) => ({ value, label: PRIORITY_LABELS[value] })),
 ]
 
-const tagOptions = computed(() => [
+const tagOptions = computed<SelectOption<"all" | string>[]>(() => [
   { value: 'all', label: 'Все теги' },
-  ...props.tags.map((value) => ({ value, label: `#${value}` })),
+  ...tags.map((value) => ({ value, label: `#${value}` })),
 ])
 
-const assigneeOptions = computed(() => [
+const assigneeOptions = computed<SelectOption<AssigneeFilter>[]>(() => [
   { value: 'all', label: 'Все' },
   { value: 'unassigned', label: 'Без исполнителя' },
-  ...props.users.map((user) => ({ value: user.id, label: user.name })),
+  ...users.map((user) => ({ value: user.id, label: user.name })),
 ])
 </script>
 
