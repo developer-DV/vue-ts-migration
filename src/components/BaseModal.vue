@@ -1,20 +1,23 @@
-<script setup>
+<script setup lang="ts">
 import { onBeforeUnmount, watch } from 'vue'
 
-const open = defineModel({ type: Boolean, default: false })
+const open = defineModel<boolean>({ default: false })
 
-defineProps({
-  title: {
-    type: String,
-    required: true,
-  },
-})
+interface Props {
+  title: string
+}
+
+defineProps<Props>()
+
+defineSlots<{
+  default(props: { close: () => void }): unknown
+}>()
 
 function close() {
   open.value = false
 }
 
-function onKeydown(event) {
+function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') close()
 }
 
