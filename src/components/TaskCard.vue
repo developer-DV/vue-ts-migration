@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import PriorityBadge from './PriorityBadge.vue'
@@ -6,42 +6,38 @@ import { STATUS_LABELS } from '@/constants/task'
 import { formatDate, isOverdue } from '@/utils/date'
 import { getAdjacentStatus } from '@/utils/task'
 import { getInitials } from '@/utils/user'
+import type { Task, TaskStatus, User } from '@/types'
 
-const props = defineProps({
-  task: {
-    type: Object,
-    required: true,
-  },
-  assignee: {
-    type: Object,
-    default: null,
-  },
-})
+interface Props {
+  task: Task
+  assignee?: User
+}
 
-const emit = defineEmits(['edit', 'delete', 'move'])
+const { task, assignee } = defineProps<Props>()
+
+const emit = defineEmits<{
+  edit: [task: Task]
+  delete: [id: Task["id"]]
+  move: [id: Task["id"], status: TaskStatus]
+}>()
 
 const isDragging = ref(false)
 
-const overdue = computed(() => isOverdue(props.task))
-const prevStatus = computed(() => getAdjacentStatus(props.task.status, -1))
-const nextStatus = computed(() => getAdjacentStatus(props.task.status, 1))
+const overdue = computed(() => isOverdue(task))
+const prevStatus = computed(() => getAdjacentStatus(task.status, -1))
+const nextStatus = computed(() => getAdjacentStatus(task.status, 1))
 
-function onDragStart(event) {
+function onDragStart(event: DragEvent) {
   if (!event.dataTransfer) return
-  event.dataTransfer.setData('text/plain', props.task.id)
+  event.dataTransfer.setData('text/plain', task.id)
   event.dataTransfer.effectAllowed = 'move'
   isDragging.value = true
 }
 </script>
 
 <template>
-  <article
-    class="task-card"
-    :class="{ 'task-card--done': task.status === 'done', 'task-card--dragging': isDragging }"
-    draggable="true"
-    @dragstart="onDragStart"
-    @dragend="isDragging = false"
-  >
+  <article class="task-card" :class="{ 'task-card--done': task.status === 'done', 'task-card--dragging': isDragging }" draggable="true"
+    @dragstart="onDragStart" @dragend="isDragging = false">
     <header class="task-card__header">
       <PriorityBadge :priority="task.priority" />
       <span v-if="task.dueDate" class="task-card__due" :class="{ 'is-overdue': overdue }">
@@ -66,20 +62,10 @@ function onDragStart(event) {
         💬 {{ task.comments.length }}
       </span>
       <div class="task-card__actions">
-        <button
-          v-if="prevStatus"
-          class="icon-btn"
-          :title="`Переместить в «${STATUS_LABELS[prevStatus]}»`"
-          @click="emit('move', task.id, prevStatus)"
-        >
+        <button v-if="prevStatus" class="icon-btn" :title="`Переместить в «${STATUS_LABELS[prevStatus]}»`" @click="emit('move', task.id, prevStatus)">
           ←
         </button>
-        <button
-          v-if="nextStatus"
-          class="icon-btn"
-          :title="`Переместить в «${STATUS_LABELS[nextStatus]}»`"
-          @click="emit('move', task.id, nextStatus)"
-        >
+        <button v-if="nextStatus" class="icon-btn" :title="`Переместить в «${STATUS_LABELS[nextStatus]}»`" @click="emit('move', task.id, nextStatus)">
           →
         </button>
         <button class="icon-btn" title="Редактировать" @click="emit('edit', task)">✎</button>
