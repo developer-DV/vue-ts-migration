@@ -1,32 +1,39 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import TaskCard from './TaskCard.vue'
 import { STATUS_LABELS } from '@/constants/task'
 import { useUsersStore } from '@/stores/users'
+import type { Task, TaskStatus } from '@/types'
 
-const props = defineProps({
-  status: {
-    type: String,
-    required: true,
-  },
-  tasks: {
-    type: Array,
-    required: true,
-  },
-})
+interface Props {
+  status: TaskStatus
+  tasks: Task[]
+}
 
-const emit = defineEmits(['drop-task', 'edit', 'delete', 'move'])
+const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  "drop-task": [taskId: Task["id"], status: TaskStatus]
+  edit: [task: Task]
+  delete: [taskId: Task["id"]]
+  move: [id: Task["id"], status: TaskStatus]
+}>()
 
 const usersStore = useUsersStore()
 const isOver = ref(false)
 
-function onDragLeave(event) {
+function onDragLeave(event: DragEvent): void {
+  const { currentTarget, relatedTarget } = event
   // dragleave срабатывает и при переходе на дочерний элемент — игнорируем такие случаи
-  if (event.currentTarget.contains(event.relatedTarget)) return
+  if (
+    currentTarget instanceof Node &&
+    relatedTarget instanceof Node &&
+    currentTarget.contains(relatedTarget)
+  ) return
   isOver.value = false
 }
 
-function onDrop(event) {
+function onDrop(event: DragEvent): void {
   isOver.value = false
   const taskId = event.dataTransfer?.getData('text/plain')
   if (taskId) emit('drop-task', taskId, props.status)
