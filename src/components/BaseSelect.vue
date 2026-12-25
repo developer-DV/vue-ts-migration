@@ -21,6 +21,8 @@ const selectedIndex = computed(() =>
 )
 
 function onChange(event: Event) {
+  // Обработчик висит только на <select> в шаблоне этого компонента, поэтому target всегда HTMLSelectElement.
+  // Можно было бы сузить через instanceof (как в TaskForm), здесь показан вариант с утверждением типа
   const option = props.options[Number((event.target as HTMLSelectElement).value)]
   if (option) emit('update:modelValue', option.value)
 }
