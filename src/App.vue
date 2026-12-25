@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, provide } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import NotificationList from '@/components/NotificationList.vue'
