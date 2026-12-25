@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import BaseButton from '@/components/BaseButton.vue'
@@ -12,6 +12,7 @@ import { useTaskFilters } from '@/composables/useTaskFilters'
 import { useTasksStore } from '@/stores/tasks'
 import { useUsersStore } from '@/stores/users'
 import { groupByStatus } from '@/utils/task'
+import type { Task, TaskDraft, TaskStatus } from '@/types'
 
 const tasksStore = useTasksStore()
 const usersStore = useUsersStore()
@@ -24,20 +25,19 @@ const { search, priority, tag, assignee, onlyOverdue, sortBy, filteredTasks, has
 const columns = computed(() => groupByStatus(filteredTasks.value))
 
 const isFormOpen = ref(false)
-const editingTask = ref(null)
+const editingTask = ref<Task | null>(null)
 
 function openCreateForm() {
   editingTask.value = null
   isFormOpen.value = true
 }
 
-function openEditForm(task) {
-  console.log(task)
+function openEditForm(task: Task) {
   editingTask.value = task
   isFormOpen.value = true
 }
 
-function onSubmit(draft) {
+function onSubmit(draft: TaskDraft) {
   if (editingTask.value) {
     tasksStore.updateTask(editingTask.value.id, draft)
     notify('Задача обновлена', 'success')
@@ -48,14 +48,14 @@ function onSubmit(draft) {
   isFormOpen.value = false
 }
 
-function onDelete(id) {
+function onDelete(id: Task["id"]) {
   const task = tasksStore.getTaskById(id)
   if (!task || !confirm(`Удалить задачу «${task.title}»?`)) return
   tasksStore.removeTask(id)
   notify('Задача удалена')
 }
 
-function onMove(id, status) {
+function onMove(id: Task["id"], status: TaskStatus) {
   tasksStore.moveTask(id, status)
 }
 </script>

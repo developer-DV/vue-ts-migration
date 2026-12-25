@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
 import BaseButton from '@/components/BaseButton.vue'
 import StatCard from '@/components/StatCard.vue'
@@ -7,6 +7,7 @@ import { useNotifier } from '@/composables/useNotifications'
 import { useTasksStore } from '@/stores/tasks'
 import { useUsersStore } from '@/stores/users'
 import { isOverdue } from '@/utils/date'
+import type { Task } from '@/types'
 
 const tasksStore = useTasksStore()
 const usersStore = useUsersStore()
@@ -14,7 +15,11 @@ const { notify } = useNotifier()
 
 const stats = computed(() => tasksStore.stats)
 
-function toBars(keys, counts, labels) {
+function toBars<T extends string>(
+  keys: readonly T[],
+  counts: Partial<Record<T, number>>,
+  labels: Record<T, string>
+) {
   const total = stats.value.total || 1
   return keys.map((key) => {
     const count = counts[key] ?? 0
@@ -27,13 +32,20 @@ const priorityBars = computed(() => toBars(TASK_PRIORITIES, stats.value.byPriori
 
 const topTags = computed(() =>
   Object.entries(stats.value.byTag)
-    .sort(([, a], [, b]) => b - a)
+    .sort(([, a], [, b]) => (b ?? 0) - (a ?? 0))
     .slice(0, 8),
 )
 
-const workload = computed(() => {
-  const rows = new Map()
+interface WorkloadRow {
+  key: NonNullable<Task["assigneeId"]> | 'unassigned'
+  name: string
+  total: number
+  done: number
+  overdue: number
+}
 
+const workload = computed(() => {
+  const rows = new Map<WorkloadRow["key"], WorkloadRow>()
   for (const task of tasksStore.tasks) {
     const key = task.assigneeId ?? 'unassigned'
     let row = rows.get(key)

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import BaseButton from '@/components/BaseButton.vue'
@@ -12,13 +12,11 @@ import { useTasksStore } from '@/stores/tasks'
 import { useUsersStore } from '@/stores/users'
 import { formatDate, formatDateTime, isOverdue } from '@/utils/date'
 import { describeHistoryEntry } from '@/utils/history'
+import type { Task, TaskDraft, TaskPatch } from '@/types'
 
-const props = defineProps({
-  id: {
-    type: String,
-    required: true,
-  },
-})
+const props = defineProps<{
+  id: Task["id"]
+}>()
 
 const router = useRouter()
 const tasksStore = useTasksStore()
@@ -36,19 +34,19 @@ const assigneeOptions = computed(() => [
   ...usersStore.users.map((user) => ({ value: user.id, label: user.name })),
 ])
 
-function getUserName(id) {
+function getUserName(id: Task["assigneeId"]) {
   if (id === null) return 'никто'
   return usersStore.getUser(id)?.name ?? `пользователь #${id}`
 }
 
-function update(patch) {
+function update(patch: TaskPatch) {
   if (!task.value) return
   tasksStore.updateTask(task.value.id, patch)
 }
 
 const isEditOpen = ref(false)
 
-function onEditSubmit(draft) {
+function onEditSubmit(draft: TaskDraft) {
   update(draft)
   isEditOpen.value = false
   notify('Задача обновлена', 'success')
