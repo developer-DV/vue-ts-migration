@@ -1,5 +1,5 @@
-<script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref, useTemplateRef } from 'vue'
 import BaseButton from './BaseButton.vue'
 import BaseSelect from './BaseSelect.vue'
 import {
@@ -9,22 +9,21 @@ import {
   TASK_PRIORITIES,
   TASK_STATUSES,
 } from '@/constants/task'
-import { validateTask } from '@/utils/validators'
+import { validateTask, type ValidationErrors } from '@/utils/validators'
+import type { Task, TaskDraft, User } from '@/types'
+import { ISODateSchema } from '@/schemas/task'
 
-const props = defineProps({
-  task: {
-    type: Object,
-    default: null,
-  },
-  users: {
-    type: Array,
-    default: () => [],
-  },
-})
+const { task = null, users = [] } = defineProps<{
+  task?: Task | null
+  users?: User[]
+}>()
 
-const emit = defineEmits(['submit', 'cancel'])
+const emit = defineEmits<{
+  submit: [draft: TaskDraft]
+  cancel: []
+}>()
 
-function createEmptyDraft() {
+function createEmptyDraft(): TaskDraft {
   return {
     title: '',
     description: '',
@@ -36,7 +35,7 @@ function createEmptyDraft() {
   }
 }
 
-function toDraft(task) {
+function toDraft(task: Task): TaskDraft {
   return {
     title: task.title,
     description: task.description,
@@ -48,24 +47,24 @@ function toDraft(task) {
   }
 }
 
-const isEdit = computed(() => props.task !== null)
-const draft = reactive(props.task ? toDraft(props.task) : createEmptyDraft())
-const errors = ref({})
+const isEdit = computed(() => task !== null)
+const draft = reactive(task ? toDraft(task) : createEmptyDraft())
+const errors = ref<ValidationErrors>({})
 const tagInput = ref('')
-const titleInput = ref(null)
+const titleInput = useTemplateRef<HTMLInputElement>("titleInput")
 
 const statusOptions = TASK_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))
 const priorityOptions = TASK_PRIORITIES.map((value) => ({ value, label: PRIORITY_LABELS[value] }))
 const assigneeOptions = computed(() => [
   { value: null, label: 'Без исполнителя' },
-  ...props.users.map((user) => ({ value: user.id, label: user.name })),
+  ...users.map((user) => ({ value: user.id, label: user.name })),
 ])
 
 onMounted(() => {
   titleInput.value?.focus()
 })
 
-function addTag() {
+function addTag(): void {
   const tag = tagInput.value.trim().toLowerCase().replace(/\s+/g, '-')
   if (tag && !draft.tags.includes(tag) && draft.tags.length < MAX_TAGS) {
     draft.tags.push(tag)
@@ -73,11 +72,11 @@ function addTag() {
   tagInput.value = ''
 }
 
-function removeTag(tag) {
+function removeTag(tag: string): void {
   draft.tags = draft.tags.filter((item) => item !== tag)
 }
 
-function onTagKeydown(event) {
+function onTagKeydown(event: KeyboardEvent): void {
   if (event.key === 'Enter' || event.key === ',') {
     event.preventDefault()
     addTag()
@@ -86,11 +85,13 @@ function onTagKeydown(event) {
   }
 }
 
-function onDueDateInput(event) {
-  draft.dueDate = event.target.value || null
+function onDueDateInput(event: Event): void {
+  if (!(event.target instanceof HTMLInputElement)) return
+  const result = ISODateSchema.safeParse(event.target.value)
+  draft.dueDate = result.success ? result.data : null
 }
 
-function onSubmit() {
+function onSubmit(): void {
   const result = validateTask(draft, { allowPastDueDate: isEdit.value })
   errors.value = result.errors
   if (!result.valid) return
