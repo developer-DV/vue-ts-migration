@@ -67,38 +67,3 @@ router.afterEach((to) => {
 })
 
 export default router
-
-interface RouteNamedMap {
-  board: RouteRecordInfo<
-    "board",
-    "/",
-    Record<never, never>,
-    Record<never, never>
-  >
-  "task": RouteRecordInfo<
-    "task",
-    "/tasks/:id",
-    {
-      id: Task["id"]
-    },
-    {
-      id: string
-    }
-  >
-  "stats": RouteRecordInfo<
-    "stats",
-    "/stats",
-    Record<never, never>,
-    Record<never, never>
-  >
-  "not-found": RouteRecordInfo<
-    "not-found",
-    "/:pathMatch(.*)*"
-  >
-}
-
-declare module 'vue-router' {
-  interface TypesConfig {
-    RouteNamedMap: RouteNamedMap
-  }
-}
