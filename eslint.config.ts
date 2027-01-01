@@ -6,7 +6,7 @@ export default defineConfigWithVueTs(
   { name: 'app/ignores', ignores: ['dist/**'] },
 
   pluginVue.configs['flat/essential'],
-  vueTsConfigs.recommended,
+  vueTsConfigs.recommendedTypeChecked,
 
   {
     name: 'app/rules',

@@ -66,7 +66,7 @@ function removeTask() {
   if (!task.value || !confirm(`Удалить задачу «${task.value.title}»?`)) return
   tasksStore.removeTask(task.value.id)
   notify('Задача удалена')
-  router.push({ name: 'board' })
+  void router.push({ name: 'board' })
 }
 </script>
 

@@ -28,7 +28,7 @@ const priorityOptions: SelectOption<PriorityFilter>[] = [
   ...TASK_PRIORITIES.map((value) => ({ value, label: PRIORITY_LABELS[value] })),
 ]
 
-const tagOptions = computed<SelectOption<"all" | string>[]>(() => [
+const tagOptions = computed<SelectOption<string>[]>(() => [
   { value: 'all', label: 'Все теги' },
   ...tags.map((value) => ({ value, label: `#${value}` })),
 ])
